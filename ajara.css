@@ -1,0 +1,1821 @@
+/* ╔══════════════════════════════════════════════════════════════════════╗
+   ║   AJARA BIRTHDAY — CINEMATIC CSS ENGINE  v1.0                       ║
+   ║                                                                      ║
+   ║   Sections:                                                          ║
+   ║   01 · DESIGN TOKENS (CSS Custom Properties)                         ║
+   ║   02 · RESET & BASE                                                  ║
+   ║   03 · SCROLLBAR & SELECTION                                         ║
+   ║   04 · UTILITY CLASSES                                               ║
+   ║   05 · CUSTOM CURSOR                                                 ║
+   ║   06 · PROGRESS BAR                                                  ║
+   ║   07 · SCENE NAVIGATION DOTS                                         ║
+   ║   08 · AUDIO TOGGLE BUTTON                                           ║
+   ║   09 · THREE.JS BG CANVAS & GRADIENT OVERLAY                        ║
+   ║   10 · SCENE 0 — LANDING PAGE                                        ║
+   ║   11 · SCENE 1–5 — SCRIPT SCENES                                    ║
+   ║   12 · MEMORY GALLERY                                                ║
+   ║   13 · GALLERY LIGHTBOX                                              ║
+   ║   14 · TIMELINE / STORY LANE                                         ║
+   ║   15 · MINI GAME — PUZZLE                                            ║
+   ║   16 · FINAL REVEAL                                                  ║
+   ║   17 · CINEMATIC OVERLAY (Letterbox)                                 ║
+   ║   18 · TAP RIPPLE EFFECT                                             ║
+   ║   19 · LOADING SCREEN                                                ║
+   ║   20 · PARTICLE CANVAS (2D overlay)                                  ║
+   ║   21 · EASTER EGG ELEMENTS                                           ║
+   ║   22 · SCENE TRANSITION EFFECTS                                      ║
+   ║   23 · RESPONSIVE OVERRIDES                                          ║
+   ║   24 · REDUCED MOTION ACCESSIBILITY                                  ║
+   ╚══════════════════════════════════════════════════════════════════════╝
+
+   Linked to : ajara-birthday.html  +  ajara.js
+   Fonts     : Poppins · Montserrat (Google Fonts — loaded in HTML)
+   Libraries : GSAP 3 · Three.js r128 (CDN — loaded in HTML)
+*/
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   01  DESIGN TOKENS — CSS CUSTOM PROPERTIES
+════════════════════════════════════════════════════════════════════════ */
+:root {
+  /* ── Blue palette: bright → deep ─────────────────────────────────── */
+  --blue-100: #dbeeff;
+  --blue-200: #a8d4f5;
+  --blue-300: #6fb8f0;
+  --blue-400: #3a9be8;
+  --blue-500: #1a7fd4;
+  --blue-600: #0f5fa8;
+  --blue-700: #0a3f78;
+  --blue-800: #061e42;
+  --blue-900: #030e22;
+  --blue-950: #010812;
+
+  /* ── Accent / muted pastel tones ─────────────────────────────────── */
+  --accent-lavender: #c4b5d9;
+  --accent-blush:    #e8c4c4;
+  --accent-mint:     #b5d9cc;
+  --accent-peach:    #f0d5b5;
+  --accent-gold:     #e8d5a0;
+
+  /* ── Scene-specific background gradients ────────────────────────────
+     JS switches these via  html[data-scene="N"]  or body radial-gradient
+     These match CONFIG.sceneBg in ajara.js
+  ─────────────────────────────────────────────────────────────────── */
+  --scene-0-from: #c8e6ff;
+  --scene-0-to:   #7ec8f5;
+  --scene-1-from: #a0c8f0;
+  --scene-1-to:   #4a9bd4;
+  --scene-2-from: #6aaee0;
+  --scene-2-to:   #1a5fa8;
+  --scene-3-from: #2a5080;
+  --scene-3-to:   #0a1e42;
+  --scene-4-from: #101828;
+  --scene-4-to:   #060e1e;
+  --scene-5-from: #060c18;
+  --scene-5-to:   #010812;
+
+  /* Current scene gradient — dynamically updated by SceneBG in JS */
+  --bg-from: var(--scene-0-from);
+  --bg-to:   var(--scene-0-to);
+
+  /* ── Typography ──────────────────────────────────────────────────── */
+  --font-display: 'Montserrat', sans-serif;
+  --font-body:    'Poppins', sans-serif;
+
+  /* ── Sizing ──────────────────────────────────────────────────────── */
+  --nav-h:        60px;
+  --section-pad:  clamp(60px, 12vw, 120px);
+
+  /* ── Transitions ─────────────────────────────────────────────────── */
+  --transition-slow:   0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-medium: 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast:   0.25s ease;
+
+  /* ── Z-index layering system ─────────────────────────────────────── */
+  --z-bg:         0;
+  --z-particles:  1;
+  --z-midground:  2;
+  --z-foreground: 3;
+  --z-ui:         10;
+  --z-overlay:    20;
+  --z-modal:      30;
+  --z-cursor:     999;
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   02  RESET & BASE
+════════════════════════════════════════════════════════════════════════ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  font-weight: 300;
+  color: #fff;
+  background: var(--blue-950);
+  overflow-x: hidden;
+  cursor: none; /* custom cursor active — JS positions it */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Smooth scene bg transition driven by SceneBG.update() */
+  transition: background 1.2s ease;
+}
+
+/* Touch / no-hover devices: restore native cursor */
+@media (hover: none) {
+  body { cursor: auto; }
+  #custom-cursor { display: none; }
+}
+
+img, video {
+  max-width: 100%;
+  display: block;
+}
+
+button {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   03  SCROLLBAR & SELECTION
+════════════════════════════════════════════════════════════════════════ */
+::-webkit-scrollbar        { width: 4px; }
+::-webkit-scrollbar-track  { background: transparent; }
+::-webkit-scrollbar-thumb  {
+  background: rgba(110, 184, 240, 0.4);
+  border-radius: 2px;
+}
+
+::selection {
+  background: rgba(58, 155, 232, 0.3);
+  color: #fff;
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   04  UTILITY CLASSES
+════════════════════════════════════════════════════════════════════════ */
+
+/* Accessible visually-hidden helper */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* Layering helpers matching z-index tokens */
+.layer-bg        { position: absolute; inset: 0; z-index: var(--z-bg); }
+.layer-particles { position: absolute; inset: 0; z-index: var(--z-particles); pointer-events: none; }
+.layer-mid       { position: relative; z-index: var(--z-midground); }
+.layer-fg        { position: relative; z-index: var(--z-foreground); }
+
+/* Flex centering shortcut */
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Full-screen section base */
+.full-screen {
+  width: 100%;
+  min-height: 100svh;
+  position: relative;
+}
+
+/* Invisible tap target overlay — used by GestureEngine */
+.tap-zone {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Glow text effect */
+.glow {
+  text-shadow:
+    0 0 20px rgba(110, 184, 240, 0.6),
+    0 0 40px rgba(58, 155, 232, 0.4),
+    0 0 80px rgba(26, 127, 212, 0.2);
+}
+
+/* ── Line-by-line animation base state ──
+   Initial state: invisible + shifted down.
+   JS Animations.init() adds .revealed or GSAP handles them.
+──────────────────────────────────────────────────────────── */
+.line-animate {
+  opacity: 0;
+  transform: translateY(20px);
+  will-change: opacity, transform;
+}
+
+.line-animate.revealed {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Parallax layer — JS sets transform via data-parallax speed */
+[data-parallax] {
+  will-change: transform;
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   05  CUSTOM CURSOR
+   Cursor dot + ring pair.  JS (Cursor module) lerps the ring position.
+════════════════════════════════════════════════════════════════════════ */
+#custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-cursor);
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+#cursor-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: rgba(110, 184, 240, 0.9);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s ease, height 0.2s ease, background 0.2s ease;
+}
+
+#cursor-ring {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(110, 184, 240, 0.5);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.35s ease, height 0.35s ease, border-color 0.35s ease;
+}
+
+/* Hover state — toggled by JS Cursor.init() on interactive elements */
+body.cursor-hover #cursor-dot {
+  width: 12px;
+  height: 12px;
+  background: rgba(200, 230, 255, 1);
+}
+
+body.cursor-hover #cursor-ring {
+  width: 48px;
+  height: 48px;
+  border-color: rgba(58, 155, 232, 0.8);
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   06  PROGRESS BAR
+   Top-of-page scroll progress indicator.  Width set by ScrollManager.
+════════════════════════════════════════════════════════════════════════ */
+#progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(110, 184, 240, 0.8), rgba(200, 230, 255, 1));
+  z-index: var(--z-ui);
+  transition: width 0.1s linear;
+  box-shadow: 0 0 8px rgba(110, 184, 240, 0.6);
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   07  SCENE NAVIGATION DOTS
+   Fixed right-side dot nav. NavDots module marks active + handles clicks.
+════════════════════════════════════════════════════════════════════════ */
+#scene-nav {
+  position: fixed;
+  right: clamp(12px, 3vw, 24px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: var(--z-ui);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+#scene-nav.visible { opacity: 1; }
+
+.scene-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(110, 184, 240, 0.3);
+  border: 1px solid rgba(110, 184, 240, 0.5);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+.scene-dot.active {
+  background: rgba(110, 184, 240, 0.9);
+  box-shadow: 0 0 8px rgba(110, 184, 240, 0.6);
+  transform: scale(1.4);
+}
+
+.scene-dot:focus-visible {
+  outline: 2px solid rgba(110, 184, 240, 0.7);
+  outline-offset: 3px;
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   08  AUDIO TOGGLE BUTTON
+   Fixed bottom-right.  AudioSynth.toggle() adds/removes .muted class.
+════════════════════════════════════════════════════════════════════════ */
+#audio-toggle {
+  position: fixed;
+  bottom: clamp(16px, 4vw, 32px);
+  right: clamp(16px, 4vw, 32px);
+  z-index: var(--z-ui);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(10, 32, 70, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(110, 184, 240, 0.3);
+  color: rgba(110, 184, 240, 0.8);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+#audio-toggle:hover,
+#audio-toggle:focus-visible {
+  background: rgba(26, 127, 212, 0.3);
+  border-color: rgba(110, 184, 240, 0.7);
+  color: #fff;
+  box-shadow: 0 0 16px rgba(58, 155, 232, 0.4);
+}
+
+#audio-toggle svg {
+  width: 18px;
+  height: 18px;
+  transition: opacity 0.3s ease;
+}
+
+/* Show/hide icons based on muted state toggled by AudioSynth.toggle() */
+#audio-toggle.muted  .icon-sound { display: none; }
+#audio-toggle:not(.muted) .icon-mute  { display: none; }
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   09  THREE.JS BG CANVAS & GRADIENT OVERLAY
+════════════════════════════════════════════════════════════════════════ */
+
+/* Full-screen WebGL canvas — ThreeBG renders here */
+#bg-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* CSS gradient layered on top of the Three.js canvas — subtle radial vignette */
+#gradient-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 80% 80% at 50% 0%,
+    rgba(200, 230, 255, 0.08) 0%,
+    transparent 70%
+  );
+  transition: opacity 1.5s ease;
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   10  SCENE 0 — LANDING PAGE
+════════════════════════════════════════════════════════════════════════ */
+#scene-landing {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--section-pad) clamp(20px, 6vw, 80px);
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── Decorative blurred background shapes ── */
+#scene-landing .bg-shape {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+}
+
+#scene-landing .bg-shape-1 {
+  width: clamp(300px, 60vw, 700px);
+  height: clamp(300px, 60vw, 700px);
+  top: -15%;
+  left: -10%;
+  background: radial-gradient(circle, rgba(110, 184, 240, 0.25), transparent 70%);
+  animation: floatShape1 12s ease-in-out infinite;
+}
+
+#scene-landing .bg-shape-2 {
+  width: clamp(200px, 45vw, 500px);
+  height: clamp(200px, 45vw, 500px);
+  bottom: -10%;
+  right: -5%;
+  background: radial-gradient(circle, rgba(58, 155, 232, 0.2), transparent 70%);
+  animation: floatShape2 15s ease-in-out infinite;
+}
+
+@keyframes floatShape1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%       { transform: translate(3%, 4%) scale(1.05); }
+}
+
+@keyframes floatShape2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%       { transform: translate(-3%, -3%) scale(1.04); }
+}
+
+/* ── Landing content wrapper ── */
+.landing-content {
+  position: relative;
+  z-index: var(--z-midground);
+  text-align: center;
+  max-width: min(700px, 92vw);
+}
+
+/* Pre-title eyebrow label */
+.landing-eyebrow {
+  font-family: var(--font-display);
+  font-size: clamp(10px, 2.5vw, 13px);
+  font-weight: 300;
+  letter-spacing: clamp(4px, 1.5vw, 8px);
+  text-transform: uppercase;
+  color: rgba(168, 212, 245, 0.7);
+  margin-bottom: clamp(16px, 3vw, 24px);
+  opacity: 0;
+}
+
+/* Main title — GSAP animates opacity/transform on init */
+.landing-title {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 9vw, 88px);
+  font-weight: 200;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #fff;
+  margin-bottom: clamp(12px, 2vw, 20px);
+  opacity: 0;
+}
+
+/* Gradient name highlight for "Ajara" */
+.landing-title .name-highlight {
+  font-weight: 700;
+  background: linear-gradient(135deg, #a8d4f5, #fff 50%, #6fb8f0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  display: inline-block;
+}
+
+/* Beating heart emoji */
+.landing-title .emoji-birthday {
+  display: inline-block;
+  animation: heartBeat 2s ease-in-out infinite;
+}
+
+@keyframes heartBeat {
+  0%, 100% { transform: scale(1); }
+  14%       { transform: scale(1.15); }
+  28%       { transform: scale(1); }
+  42%       { transform: scale(1.12); }
+  70%       { transform: scale(1); }
+}
+
+/* Subtitle tagline */
+.landing-subtitle {
+  font-size: clamp(13px, 3vw, 16px);
+  font-weight: 300;
+  color: rgba(168, 212, 245, 0.65);
+  letter-spacing: 0.04em;
+  margin-bottom: clamp(40px, 8vw, 64px);
+  opacity: 0;
+}
+
+/* ── Scroll CTA ── */
+.scroll-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scroll-cta-text {
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(110, 184, 240, 0.5);
+  font-family: var(--font-display);
+  font-weight: 300;
+}
+
+/* Animated vertical line indicator */
+.scroll-indicator {
+  width: 1px;
+  height: 48px;
+  background: linear-gradient(to bottom, rgba(110, 184, 240, 0.6), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.4; transform: scaleY(1); }
+  50%       { opacity: 1;   transform: scaleY(1.1); }
+}
+
+/* ── CSS-only particle layer (populated by CSSParticles.init()) ── */
+.landing-particles {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-particles);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Individual floating particle dot — CSSParticles.init injects these */
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(110, 184, 240, 0.4);
+  animation: floatParticle var(--dur, 8s) var(--delay, 0s) ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes floatParticle {
+  0%   { transform: translateY(0) scale(1);     opacity: 0;   }
+  10%  { opacity: 1; }
+  90%  { opacity: 0.6; }
+  100% { transform: translateY(-120vh) scale(0.5); opacity: 0; }
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   11  SCENE 1–5 — SCRIPT / NARRATION SCENES
+   All share the same .scene-content, .scene-label, .script-block,
+   .script-line structure.  GSAP ScrollTrigger reveals lines sequentially.
+════════════════════════════════════════════════════════════════════════ */
+
+/* ── Scene containers: full-screen, centered flex ── */
+#scene-1,
+#scene-2,
+#scene-3,
+#scene-4,
+#scene-5 {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--section-pad) clamp(24px, 8vw, 100px);
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── Shared content wrapper ── */
+.scene-content {
+  position: relative;
+  z-index: var(--z-midground);
+  max-width: min(680px, 92vw);
+  width: 100%;
+}
+
+/* Scene number label — e.g. "01 / tumbuh" */
+.scene-label {
+  font-family: var(--font-display);
+  font-size: clamp(9px, 2vw, 11px);
+  letter-spacing: clamp(3px, 1vw, 6px);
+  text-transform: uppercase;
+  color: rgba(110, 184, 240, 0.4);
+  font-weight: 300;
+  margin-bottom: clamp(24px, 5vw, 48px);
+  opacity: 0; /* revealed by GSAP */
+}
+
+/* Lines container — staggered by Animations.init() */
+.script-block {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2.5vw, 20px);
+}
+
+/* Individual script line */
+.script-line {
+  font-family: var(--font-body);
+  font-size: clamp(18px, 4.5vw, 38px);
+  font-weight: 300;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.92);
+  letter-spacing: -0.01em;
+  opacity: 0;
+  transform: translateY(24px);
+  will-change: opacity, transform;
+  position: relative;
+}
+
+/* Emphasis variant — stronger, white */
+.script-line.emphasis {
+  font-weight: 500;
+  color: #fff;
+}
+
+/* Quiet/italic variant */
+.script-line.quiet {
+  font-size: clamp(14px, 3.5vw, 28px);
+  font-style: italic;
+  color: rgba(168, 212, 245, 0.75);
+}
+
+/* ── Tap-reveal hidden message (inside scene content) ──
+   Hidden by default; TimelineEngine / TapInteractions adds .show
+──────────────────────────────────────────────────────────────── */
+.hidden-message {
+  display: none;
+  margin-top: 12px;
+  padding: 14px 20px;
+  background: rgba(26, 127, 212, 0.12);
+  border-left: 2px solid rgba(110, 184, 240, 0.5);
+  border-radius: 0 8px 8px 0;
+  font-size: clamp(13px, 3vw, 15px);
+  color: rgba(168, 212, 245, 0.85);
+  font-style: italic;
+  line-height: 1.6;
+  opacity: 0;
+}
+
+.hidden-message.show {
+  display: block;
+  animation: fadeInMsg 0.6s ease forwards;
+}
+
+@keyframes fadeInMsg {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Decorative divider */
+.scene-divider {
+  width: clamp(40px, 8vw, 80px);
+  height: 1px;
+  background: linear-gradient(90deg, rgba(110, 184, 240, 0.5), transparent);
+  margin: clamp(32px, 6vw, 60px) 0;
+  opacity: 0;
+}
+
+/* ── Scene 2 — side glow accent ── */
+#scene-2 .side-glow {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40%;
+  height: 60%;
+  background: radial-gradient(ellipse at right, rgba(58, 155, 232, 0.18), transparent 70%);
+  pointer-events: none;
+  z-index: var(--z-bg);
+}
+
+/* ── Scene 3 — large background watermark word ── */
+#scene-3 .bg-word {
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: clamp(100px, 22vw, 240px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(58, 155, 232, 0.1);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: var(--z-bg);
+  user-select: none;
+}
+
+/* ── Scene 4 — subtle top + bottom border lines ── */
+#scene-4 .border-top,
+#scene-4 .border-bottom {
+  position: absolute;
+  left: clamp(24px, 8vw, 100px);
+  right: clamp(24px, 8vw, 100px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(110, 184, 240, 0.2), transparent);
+}
+
+#scene-4 .border-top    { top: 10%; }
+#scene-4 .border-bottom { bottom: 10%; }
+
+/* ── Scene 5 — centered radial glow ── */
+#scene-5 .center-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(10, 63, 120, 0.5), transparent);
+  pointer-events: none;
+  z-index: var(--z-bg);
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   12  MEMORY GALLERY
+   Grid of cards with parallax, hover captions, tap-to-zoom lightbox.
+════════════════════════════════════════════════════════════════════════ */
+#scene-gallery {
+  min-height: 100svh;
+  padding: var(--section-pad) clamp(24px, 6vw, 80px);
+  position: relative;
+  overflow: hidden;
+}
+
+.gallery-header {
+  text-align: center;
+  margin-bottom: clamp(40px, 8vw, 80px);
+}
+
+.gallery-title {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 6vw, 52px);
+  font-weight: 200;
+  letter-spacing: -0.02em;
+  color: rgba(255, 255, 255, 0.9);
+  opacity: 0; /* revealed by GSAP ScrollTrigger */
+}
+
+.gallery-subtitle {
+  font-size: clamp(12px, 2.5vw, 14px);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(110, 184, 240, 0.5);
+  font-family: var(--font-display);
+  font-weight: 300;
+  margin-top: 12px;
+  opacity: 0;
+}
+
+/* Responsive masonry-like grid */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: clamp(16px, 3vw, 28px);
+  position: relative;
+  z-index: var(--z-midground);
+}
+
+/* ── Individual gallery card ── */
+.gallery-card {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: rgba(26, 127, 212, 0.1);
+  border: 1px solid rgba(110, 184, 240, 0.15);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(32px);
+  will-change: opacity, transform;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color var(--transition-medium),
+    box-shadow var(--transition-medium);
+}
+
+.gallery-card:hover,
+.gallery-card:focus-visible {
+  border-color: rgba(110, 184, 240, 0.4);
+  box-shadow: 0 0 32px rgba(58, 155, 232, 0.2);
+  outline: none;
+}
+
+/* Photo inside card */
+.gallery-card-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gallery-card:hover .gallery-card-photo {
+  transform: scale(1.05);
+}
+
+/* Placeholder shown when no photo is present */
+.gallery-card-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(15, 95, 168, 0.2), rgba(6, 30, 66, 0.4));
+}
+
+.gallery-card-placeholder svg {
+  width: 48px;
+  height: 48px;
+  opacity: 0.2;
+}
+
+/* Caption gradient overlay — appears on hover or .active (tap on mobile) */
+.gallery-card-caption {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(3, 14, 34, 0.9) 0%, transparent 50%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(16px, 3vw, 24px);
+  opacity: 0;
+  transition: opacity var(--transition-medium);
+}
+
+.gallery-card:hover .gallery-card-caption,
+.gallery-card.active .gallery-card-caption {
+  opacity: 1;
+}
+
+.gallery-card-quote {
+  font-size: clamp(13px, 3vw, 15px);
+  font-style: italic;
+  color: rgba(200, 230, 255, 0.9);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.gallery-card-date {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(110, 184, 240, 0.6);
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   13  GALLERY LIGHTBOX
+   Full-screen modal opened by LightboxEngine.open(). GSAP fades it in.
+════════════════════════════════════════════════════════════════════════ */
+#gallery-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: rgba(1, 8, 18, 0.96);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-medium);
+}
+
+#gallery-lightbox.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#lightbox-content {
+  position: relative;
+  max-width: min(700px, 92vw);
+  max-height: 90svh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+#lightbox-img {
+  width: 100%;
+  max-height: 70svh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+#lightbox-caption {
+  text-align: center;
+  font-style: italic;
+  color: rgba(168, 212, 245, 0.85);
+  font-size: clamp(14px, 3vw, 16px);
+  line-height: 1.6;
+}
+
+#lightbox-close {
+  position: absolute;
+  top: -48px;
+  right: 0;
+  background: none;
+  border: none;
+  color: rgba(110, 184, 240, 0.7);
+  cursor: pointer;
+  font-size: 28px;
+  line-height: 1;
+  padding: 8px;
+  transition: color 0.2s ease;
+}
+
+#lightbox-close:hover { color: #fff; }
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   14  TIMELINE / STORY LANE
+   Vertical alternating timeline.  TimelineEngine handles tap reveals.
+════════════════════════════════════════════════════════════════════════ */
+#scene-timeline {
+  min-height: 100svh;
+  padding: var(--section-pad) clamp(24px, 6vw, 80px);
+  position: relative;
+  overflow: hidden;
+}
+
+.timeline-header {
+  text-align: center;
+  margin-bottom: clamp(48px, 10vw, 96px);
+}
+
+.timeline-title {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 5.5vw, 48px);
+  font-weight: 200;
+  color: rgba(255, 255, 255, 0.9);
+  letter-spacing: -0.02em;
+  opacity: 0;
+}
+
+/* ── Vertical track ── */
+.timeline-track {
+  position: relative;
+  max-width: min(640px, 92vw);
+  margin: 0 auto;
+}
+
+/* Center vertical line */
+.timeline-track::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, rgba(110, 184, 240, 0.3), transparent);
+  transform: translateX(-50%);
+}
+
+/* ── Timeline item — alternating left/right grid ── */
+.timeline-item {
+  display: grid;
+  grid-template-columns: 1fr 40px 1fr;
+  gap: 0;
+  margin-bottom: clamp(48px, 10vw, 80px);
+  position: relative;
+  opacity: 0;
+  will-change: opacity, transform;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Odd items slide from left */
+.timeline-item:nth-child(odd) {
+  transform: translateX(-20px);
+}
+
+.timeline-item:nth-child(odd) .timeline-content {
+  grid-column: 1;
+  text-align: right;
+  padding-right: 28px;
+}
+
+.timeline-item:nth-child(odd) .timeline-dot-col {
+  grid-column: 2;
+}
+
+.timeline-item:nth-child(odd) .timeline-empty {
+  grid-column: 3;
+}
+
+/* Even items slide from right */
+.timeline-item:nth-child(even) {
+  transform: translateX(20px);
+}
+
+.timeline-item:nth-child(even) .timeline-empty {
+  grid-column: 1;
+}
+
+.timeline-item:nth-child(even) .timeline-dot-col {
+  grid-column: 2;
+}
+
+.timeline-item:nth-child(even) .timeline-content {
+  grid-column: 3;
+  text-align: left;
+  padding-left: 28px;
+}
+
+/* ── Timeline dot ── */
+.timeline-dot-col {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+.timeline-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(110, 184, 240, 0.6);
+  border: 2px solid rgba(58, 155, 232, 0.8);
+  position: relative;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Dot pulse ring */
+.timeline-dot::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: rgba(58, 155, 232, 0.2);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.timeline-item:hover .timeline-dot,
+.timeline-item.active .timeline-dot {
+  background: #fff;
+  border-color: rgba(110, 184, 240, 1);
+  box-shadow: 0 0 12px rgba(110, 184, 240, 0.8);
+}
+
+.timeline-item:hover .timeline-dot::after,
+.timeline-item.active .timeline-dot::after {
+  opacity: 1;
+}
+
+/* ── Timeline text ── */
+.timeline-date {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(110, 184, 240, 0.5);
+  margin-bottom: 8px;
+}
+
+.timeline-text {
+  font-size: clamp(14px, 3.2vw, 17px);
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+/* Hidden message — revealed by TimelineEngine on tap/click (.active) */
+.timeline-hidden {
+  margin-top: 10px;
+  font-style: italic;
+  font-size: clamp(12px, 2.8vw, 14px);
+  color: rgba(168, 212, 245, 0.7);
+  line-height: 1.5;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
+  opacity: 0;
+}
+
+.timeline-item.active .timeline-hidden {
+  max-height: 200px;
+  opacity: 1;
+}
+
+/* Grid spacer */
+.timeline-empty { /* intentionally empty */ }
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   15  MINI GAME — PUZZLE
+   Drag-and-drop emoji tile puzzle.  PuzzleGame module handles logic.
+════════════════════════════════════════════════════════════════════════ */
+#scene-game {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--section-pad) clamp(24px, 6vw, 80px);
+  position: relative;
+  overflow: hidden;
+}
+
+.game-wrapper {
+  position: relative;
+  z-index: var(--z-midground);
+  width: 100%;
+  max-width: min(520px, 92vw);
+  text-align: center;
+}
+
+.game-title {
+  font-family: var(--font-display);
+  font-size: clamp(16px, 4vw, 22px);
+  font-weight: 300;
+  letter-spacing: 2px;
+  color: rgba(168, 212, 245, 0.7);
+  text-transform: uppercase;
+  margin-bottom: clamp(8px, 2vw, 12px);
+  opacity: 0;
+}
+
+.game-instruction {
+  font-size: clamp(13px, 3vw, 15px);
+  color: rgba(200, 230, 255, 0.5);
+  margin-bottom: clamp(32px, 6vw, 48px);
+  opacity: 0;
+}
+
+/* ── 3×3 puzzle grid ── */
+.puzzle-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(6px, 1.5vw, 10px);
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto clamp(28px, 5vw, 40px);
+  opacity: 0;
+}
+
+/* Individual tile */
+.puzzle-tile {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: rgba(26, 127, 212, 0.12);
+  border: 1px solid rgba(110, 184, 240, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(22px, 5vw, 32px);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.puzzle-tile:hover {
+  background: rgba(26, 127, 212, 0.25);
+  border-color: rgba(110, 184, 240, 0.45);
+  box-shadow: 0 0 16px rgba(58, 155, 232, 0.2);
+}
+
+/* Dragging state — set by PuzzleGame drag handlers */
+.puzzle-tile.dragging {
+  opacity: 0.5;
+  transform: scale(0.95);
+  cursor: grabbing;
+}
+
+/* Drop target highlight */
+.puzzle-tile.drag-over {
+  border-color: rgba(110, 184, 240, 0.8);
+  box-shadow: 0 0 24px rgba(58, 155, 232, 0.35);
+  background: rgba(58, 155, 232, 0.2);
+}
+
+/* Empty slot (last position) */
+.puzzle-tile.empty {
+  background: rgba(6, 14, 32, 0.4);
+  border-style: dashed;
+  border-color: rgba(110, 184, 240, 0.15);
+  cursor: default;
+}
+
+/* Solved state message — .show added by PuzzleGame.checkSolved() */
+.puzzle-solved-message {
+  font-family: var(--font-display);
+  font-size: clamp(16px, 3.5vw, 20px);
+  font-weight: 300;
+  color: rgba(200, 230, 255, 0.9);
+  letter-spacing: 1px;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  margin-top: 16px;
+}
+
+.puzzle-solved-message.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Easter egg animated element ── */
+.easter-egg {
+  position: absolute;
+  pointer-events: none;
+  z-index: var(--z-overlay);
+}
+
+.easter-egg-heart {
+  font-size: clamp(20px, 4vw, 28px);
+  animation: easterFly 1.2s ease forwards;
+  opacity: 0;
+}
+
+@keyframes easterFly {
+  0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--tx, 0), var(--ty, -80px)) scale(0.5); }
+}
+
+/* Skip game button */
+.game-skip {
+  margin-top: 20px;
+  background: none;
+  border: none;
+  color: rgba(110, 184, 240, 0.4);
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 300;
+  transition: color 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  padding: 8px;
+}
+
+.game-skip:hover { color: rgba(110, 184, 240, 0.8); }
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   16  FINAL REVEAL
+   Deep cinematic scene.  GSAP stagger reveals lines; AudioSynth plays
+   the final chord; BokehExtra injects .bokeh-orb children.
+════════════════════════════════════════════════════════════════════════ */
+#scene-final {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--section-pad) clamp(24px, 8vw, 100px);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Deep dark background ambience */
+#scene-final .final-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 100%, rgba(10, 40, 80, 0.6), transparent),
+    radial-gradient(ellipse 50% 40% at 50% 0%,   rgba(6, 20, 50, 0.4), transparent);
+  z-index: var(--z-bg);
+}
+
+/* ── Bokeh layer — orbs injected by BokehExtra.init() ── */
+.bokeh-container {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-particles);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bokeh-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(clamp(8px, 2vw, 16px));
+  animation: bokehFloat var(--dur, 10s) var(--delay, 0s) ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes bokehFloat {
+  0%   { transform: translate(0, 0); }
+  100% { transform: translate(var(--dx, 20px), var(--dy, -20px)); }
+}
+
+/* Final content wrapper */
+.final-content {
+  position: relative;
+  z-index: var(--z-midground);
+  max-width: min(720px, 92vw);
+  width: 100%;
+  text-align: center;
+}
+
+/* Pre-text eyebrow */
+.final-eyebrow {
+  font-family: var(--font-display);
+  font-size: clamp(10px, 2.5vw, 12px);
+  letter-spacing: clamp(4px, 1.5vw, 8px);
+  text-transform: uppercase;
+  color: rgba(110, 184, 240, 0.4);
+  font-weight: 300;
+  margin-bottom: clamp(32px, 6vw, 56px);
+  opacity: 0;
+}
+
+/* Final lines — staggered by GSAP ScrollTrigger */
+.final-line {
+  font-family: var(--font-body);
+  font-size: clamp(20px, 5vw, 42px);
+  font-weight: 300;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.94);
+  letter-spacing: -0.01em;
+  opacity: 0;
+  transform: translateY(28px);
+  will-change: opacity, transform;
+  margin-bottom: clamp(8px, 1.5vw, 14px);
+}
+
+/* Name variant — gradient text */
+.final-line.name {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 7vw, 64px);
+  font-weight: 700;
+  background: linear-gradient(135deg, #6fb8f0, #fff 45%, #a8d4f5);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: clamp(16px, 3vw, 28px);
+}
+
+/* Italic accent line */
+.final-line.accent {
+  font-size: clamp(15px, 3.5vw, 28px);
+  font-style: italic;
+  color: rgba(168, 212, 245, 0.8);
+}
+
+/* ── CSS light trail lines flanking final content ── */
+.light-trail {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, rgba(110, 184, 240, 0.5), transparent);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.light-trail.top {
+  top: 0;
+  height: 30%;
+}
+
+.light-trail.bottom {
+  bottom: 0;
+  height: 30%;
+}
+
+/* ── Final signature block ── */
+.final-signature {
+  margin-top: clamp(40px, 8vw, 72px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  opacity: 0; /* GSAP reveals after all lines */
+}
+
+.final-signature-line {
+  width: clamp(48px, 10vw, 80px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(110, 184, 240, 0.5), transparent);
+}
+
+.final-signature-text {
+  font-family: var(--font-display);
+  font-size: clamp(11px, 2.5vw, 13px);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(110, 184, 240, 0.45);
+  font-weight: 300;
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   17  CINEMATIC OVERLAY — LETTERBOX BARS
+   Fixed overlay; JS adds .letter class to expand top/bottom bars.
+════════════════════════════════════════════════════════════════════════ */
+#cinematic-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+#cinematic-overlay.active {
+  pointer-events: auto;
+  opacity: 1;
+}
+
+.letterbox-top,
+.letterbox-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: #000;
+  transition: height 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.letterbox-top    { top: 0; }
+.letterbox-bottom { bottom: 0; }
+
+#cinematic-overlay.letter .letterbox-top,
+#cinematic-overlay.letter .letterbox-bottom {
+  height: 8vh;
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   18  TAP RIPPLE EFFECT
+   Injected into DOM by GestureEngine.  Animates from center outward.
+════════════════════════════════════════════════════════════════════════ */
+.ripple {
+  position: fixed;
+  border-radius: 50%;
+  background: rgba(110, 184, 240, 0.25);
+  transform: scale(0);
+  pointer-events: none;
+  z-index: var(--z-cursor);
+  animation: rippleAnim 0.7s ease-out forwards;
+}
+
+@keyframes rippleAnim {
+  to { transform: scale(6); opacity: 0; }
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   19  LOADING SCREEN
+   Full-screen overlay.  Loading.finish() adds .hidden class → fade out.
+════════════════════════════════════════════════════════════════════════ */
+#loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--blue-950);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  transition: opacity 0.8s ease;
+}
+
+#loading-screen.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-name {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 6vw, 40px);
+  font-weight: 200;
+  color: rgba(168, 212, 245, 0.8);
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  animation: namePulse 2s ease-in-out infinite;
+}
+
+@keyframes namePulse {
+  0%, 100% { opacity: 0.6; }
+  50%       { opacity: 1;   }
+}
+
+.loader-bar-track {
+  width: clamp(120px, 30vw, 200px);
+  height: 1px;
+  background: rgba(110, 184, 240, 0.15);
+  position: relative;
+  overflow: hidden;
+  border-radius: 1px;
+}
+
+.loader-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(110, 184, 240, 0.6), rgba(200, 230, 255, 0.9));
+  transition: width 0.3s ease;
+  box-shadow: 0 0 8px rgba(110, 184, 240, 0.5);
+}
+
+.loader-hint {
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(110, 184, 240, 0.3);
+  font-family: var(--font-display);
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   20  2D PARTICLE CANVAS
+   ParticleCanvas.init() creates a <canvas id="particle-canvas"> element.
+   It sits above everything except UI and cursor.
+════════════════════════════════════════════════════════════════════════ */
+#particle-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-foreground);
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   21  EASTER EGG MODAL ELEMENTS
+   Inline styles dominate these modals (injected dynamically by JS),
+   but we define base resets here for consistency.
+════════════════════════════════════════════════════════════════════════ */
+
+/* Shared base for dynamically created easter egg modals */
+.egg-modal-base {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  z-index: 9995;
+  background: rgba(3, 14, 34, 0.93);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(110, 184, 240, 0.3);
+  border-radius: 16px;
+  padding: clamp(24px, 5vw, 40px) clamp(32px, 7vw, 56px);
+  text-align: center;
+  font-family: var(--font-body);
+  color: rgba(200, 230, 255, 0.9);
+  font-size: clamp(14px, 3.2vw, 18px);
+  line-height: 1.7;
+  max-width: min(380px, 88vw);
+  pointer-events: auto;
+}
+
+/* Toast-style bottom notification for easter egg 2 */
+.egg-toast {
+  position: fixed;
+  bottom: clamp(20px, 5vh, 48px);
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  z-index: 9995;
+  opacity: 0;
+  background: rgba(3, 14, 34, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(110, 184, 240, 0.25);
+  border-radius: 12px;
+  padding: 16px 24px;
+  font-family: var(--font-body);
+  font-size: clamp(13px, 3vw, 15px);
+  font-style: italic;
+  color: rgba(168, 212, 245, 0.9);
+  max-width: min(340px, 88vw);
+  text-align: center;
+  pointer-events: none;
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   22  SCENE TRANSITION EFFECTS
+   SceneBG.update() interpolates body radial-gradient.
+   We define the scene-specific data attributes here as CSS hooks,
+   and provide the glow-pulse animation for active transitions.
+════════════════════════════════════════════════════════════════════════ */
+
+/* Scene-aware body radial gradient — updated by SceneBG.update() via style attr */
+body {
+  background-image: radial-gradient(
+    ellipse 120% 80% at 50% -10%,
+    var(--bg-from),
+    var(--bg-to)
+  );
+}
+
+/* Gentle entrance pulse for the currently visible section */
+@keyframes scenePulse {
+  0%   { opacity: 0.7; }
+  100% { opacity: 1;   }
+}
+
+section[data-scene-id] {
+  animation: scenePulse 0.01ms linear; /* placeholder — overridden by GSAP */
+}
+
+/* Subtle inner glow on section enter */
+section[data-scene-id].in-view::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(110, 184, 240, 0.04), transparent);
+  pointer-events: none;
+  z-index: var(--z-bg);
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   23  RESPONSIVE OVERRIDES
+════════════════════════════════════════════════════════════════════════ */
+
+/* ── Tablet (≤ 768px) ── */
+@media (max-width: 768px) {
+  /* Collapse timeline to single-column left-aligned layout */
+  .timeline-track::before {
+    left: 20px;
+  }
+
+  .timeline-item {
+    grid-template-columns: 40px 1fr;
+  }
+
+  .timeline-item:nth-child(odd) .timeline-content,
+  .timeline-item:nth-child(even) .timeline-content {
+    grid-column: 2;
+    text-align: left;
+    padding-left: 20px;
+    padding-right: 0;
+  }
+
+  .timeline-item:nth-child(odd) .timeline-dot-col,
+  .timeline-item:nth-child(even) .timeline-dot-col {
+    grid-column: 1;
+    justify-content: flex-start;
+    padding-left: 14px;
+  }
+
+  .timeline-item:nth-child(odd) .timeline-empty,
+  .timeline-item:nth-child(even) .timeline-empty {
+    display: none;
+  }
+
+  /* Remove entrance offsets — they fight with single-column layout */
+  .timeline-item:nth-child(odd)  { transform: translateX(0); }
+  .timeline-item:nth-child(even) { transform: translateX(0); }
+
+  /* Scene nav dots — slightly closer to edge */
+  #scene-nav {
+    right: 10px;
+    gap: 10px;
+  }
+}
+
+/* ── Mobile (≤ 480px) ── */
+@media (max-width: 480px) {
+  /* Gallery shows 2 columns */
+  .gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Puzzle fits smaller screen */
+  .puzzle-grid {
+    max-width: 280px;
+  }
+
+  /* Audio toggle stays reachable above browser chrome */
+  #audio-toggle {
+    bottom: clamp(20px, 8vh, 40px);
+  }
+
+  /* Reduce scene padding for very small screens */
+  #scene-1,
+  #scene-2,
+  #scene-3,
+  #scene-4,
+  #scene-5,
+  #scene-final {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+/* ── Very small screens (≤ 360px) ── */
+@media (max-width: 360px) {
+  .landing-title {
+    font-size: 28px;
+  }
+
+  .script-line {
+    font-size: 17px;
+  }
+
+  .final-line {
+    font-size: 18px;
+  }
+
+  .puzzle-grid {
+    max-width: 240px;
+  }
+}
+
+/* ── Large screens (≥ 1440px) ── */
+@media (min-width: 1440px) {
+  .script-line      { font-size: 40px; }
+  .final-line       { font-size: 44px; }
+  .final-line.name  { font-size: 68px; }
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   24  REDUCED MOTION ACCESSIBILITY
+   Respect user OS preference — strip all animations and transitions.
+════════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration:       0.01ms !important;
+    animation-iteration-count: 1     !important;
+    transition-duration:       0.01ms !important;
+    scroll-behavior:          auto   !important;
+  }
+
+  /* Keep opacity visible so content isn't hidden */
+  .line-animate,
+  .script-line,
+  .final-line,
+  .gallery-card,
+  .timeline-item,
+  .landing-eyebrow,
+  .landing-title,
+  .landing-subtitle,
+  .scroll-cta,
+  .gallery-title,
+  .gallery-subtitle,
+  .timeline-title,
+  .game-title,
+  .game-instruction,
+  .puzzle-grid,
+  .game-skip,
+  .final-eyebrow,
+  .final-signature,
+  .scene-label,
+  .scene-divider,
+  .light-trail {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* Disable beating heart, floating particles, bokeh, etc. */
+  .emoji-birthday,
+  .particle,
+  .bokeh-orb,
+  #scene-landing .bg-shape-1,
+  #scene-landing .bg-shape-2,
+  .loader-name,
+  .scroll-indicator {
+    animation: none !important;
+  }
+}
